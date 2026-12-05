@@ -13,6 +13,7 @@ Gera em resultados/ (<nome> = nome do video; com --modelo ca vira <nome>_ca):
 """
 import argparse, csv, os, time
 import cv2
+import detector
 from detector import detectar
 from kalman import Rastreador
 
@@ -25,9 +26,10 @@ AVISOS = {"no_escuro": "SEM MEDICAO: filtro no escuro",
 
 
 def ajustar(frame):
-    """Reduz o quadro para caber em 640x480 SEM esticar (mantem a proporcao original)."""
+    """Reduz o quadro para que o LADO MAIOR tenha 640 px, sem esticar (mantem a proporcao).
+    Video 1280x720 -> 640x360; video em retrato 720x1280 -> 360x640 (mesma quantidade de pixels)."""
     h, w = frame.shape[:2]
-    s = min(640 / w, 480 / h)
+    s = 640 / max(w, h)
     return cv2.resize(frame, (round(w * s), round(h * s)))
 
 
@@ -81,6 +83,9 @@ def main():
                     help="cv = velocidade constante (padrao); ca = aceleracao constante")
     ap.add_argument("--sa", type=float, default=None, help="ruido da aceleracao no modelo ca (padrao: sd/10)")
     ap.add_argument("--k", type=int, default=0, help="se > 0, desenha a previsao k quadros a frente")
+    ap.add_argument("--s-min", type=int, default=None,
+                    help="saturacao minima do HSV (padrao: a do detector.py). Use um valor menor, por exemplo 60, "
+                         "se a bola aparecer menos saturada (pouca luz, sombra)")
     ap.add_argument("--sem-janela", action="store_true")
     a = ap.parse_args()
 
@@ -89,6 +94,8 @@ def main():
         print("Nao consegui abrir:", a.video)
         return
     os.makedirs(a.pasta, exist_ok=True)
+    if a.s_min is not None:
+        detector.S_MIN = a.s_min
     nome = a.nome or os.path.splitext(os.path.basename(a.video))[0] + ("_ca" if a.modelo == "ca" else "")
     fps = cap.get(cv2.CAP_PROP_FPS) or 30
     saida = None
@@ -105,7 +112,7 @@ def main():
         if saida is None:
             h, w = frame.shape[:2]
             saida = cv2.VideoWriter(f"{a.pasta}/{nome}_saida.mp4", cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
-        z = detectar(frame)                    # (px, py) ou None   <- Pessoa A
+        z = detectar(frame)                    # (px, py) ou None
         s = rastreador.step(z)                 # predicao + gating + correcao   <- Pessoa B
 
         n_det += z is not None
