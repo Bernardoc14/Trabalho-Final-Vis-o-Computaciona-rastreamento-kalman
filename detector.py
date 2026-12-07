@@ -1,13 +1,4 @@
-"""
-detector.py - acha a bola colorida em um quadro.
 
-Funcao principal (usada pelo main.py):
-    detectar(frame) -> (px, py) se achou a bola, ou None se nao achou
-
-Teste (abre barras para ajustar a cor; passe o video como parametro):
-    python detector.py videos/oclusao-cima.mp4
-    Teclas: q = sair | p = imprime os parametros | s = salva imagens em resultados/etapas
-"""
 import os
 import sys
 import cv2
@@ -22,7 +13,7 @@ KERNEL = np.ones((7, 7), np.uint8)
 
 
 def mascara(frame):
-    """Pixels dentro da faixa HSV ficam brancos; depois abertura (tira ruido) e fechamento (tapa buracos)."""
+    # Pixels dentro da faixa HSV ficam brancos; depois abertura (tira ruido) e fechamento (tapa buracos).
     hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
     m = cv2.inRange(hsv, np.array([H_MIN, S_MIN, V_MIN]), np.array([H_MAX, S_MAX, V_MAX]))
     m = cv2.morphologyEx(m, cv2.MORPH_OPEN, KERNEL)
@@ -30,6 +21,7 @@ def mascara(frame):
 
 
 def detectar(frame):
+    # pegar a maior mancha branca, se não for grande o suficiente retorna none 
     contornos, _ = cv2.findContours(mascara(frame), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     if not contornos:
         return None
@@ -37,7 +29,7 @@ def detectar(frame):
     if cv2.contourArea(maior) < AREA_MIN:
         return None
     m = cv2.moments(maior)
-    return (m["m10"] / m["m00"], m["m01"] / m["m00"])    # centroide
+    return (m["m10"] / m["m00"], m["m01"] / m["m00"])    # centroide, achar o centro
 
 
 def testar(video):

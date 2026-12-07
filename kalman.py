@@ -1,38 +1,21 @@
-"""Filtro de Kalman implementado em NumPy (sem cv2.KalmanFilter).
-
-Dois modelos de movimento:
-  'cv' (velocidade constante):  x = [px, py, vx, vy]^T
-  'ca' (aceleração constante):  x = [px, py, vx, vy, ax, ay]^T
-Nos dois, a medição é só a posição: z = [px, py]^T (o detector só mede onde a bola está).
-
-Uso:
-    rastreador = Rastreador(sd=3.0, sm=8.0, modelo="cv")   # um por vídeo
-    for frame in video:
-        z = detectar(frame)                    # (px, py) ou None
-        saida = rastreador.step(z)             # None enquanto não houver trilha
-        # saida["pred"] -> vermelho | saida["est"] -> laranja | z -> azul
-        # saida["estado"] in {"medido", "no_escuro", "rejeitado", "perdido"}
-        # saida["regiao"] -> (semi-eixo a, semi-eixo b, ângulo) para cv2.ellipse
-    rastreador.prever(10)   # onde a bola deve estar 10 quadros à frente (ou None)
-"""
 import numpy as np
 
 
 class _Kalman:
-    """Predição e correção, iguais para qualquer modelo. A subclasse define D, M, Sd, Sm, x, P."""
+    # Predição e correção, iguais para qualquer modelo. A subclasse define D, M, Sd, Sm, x, P.
 
     def predict(self):
-        """x- = D x ;  P- = D P D^T + Sd"""
+        # x- = D x ;  P- = D P D^T + Sd
         self.x = self.D @ self.x
         self.P = self.D @ self.P @ self.D.T + self.Sd
         return self.x[:2].copy()
 
     def S(self):
-        """Covariância da medição esperada: S = M P- M^T + Sm (usada no gating)."""
+        # Covariância da medição esperada: S = M P- M^T + Sm (usada no gating).
         return self.M @ self.P @ self.M.T + self.Sm
 
     def update(self, z):
-        """K = P- M^T S^-1 ;  x = x- + K (z - M x-) ;  P = (I - K M) P-"""
+        # K = P- M^T S^-1 ;  x = x- + K (z - M x-) ;  P = (I - K M) P-"""
         y = np.asarray(z, float) - self.M @ self.x       # inovação (erro da predição)
         K = self.P @ self.M.T @ np.linalg.inv(self.S())   # ganho de Kalman
         self.x = self.x + K @ y
@@ -45,15 +28,15 @@ class _Kalman:
         return float(y @ np.linalg.inv(self.S()) @ y)
 
     def regiao(self, gate):
-        """Elipse de busca: (semi-eixo a, semi-eixo b, ângulo em graus). Para desenhar."""
+        # Elipse de busca: (semi-eixo a, semi-eixo b, ângulo em graus). Para desenhar.
         w, V = np.linalg.eigh(self.S())
         a, b = np.sqrt(gate * w[1]), np.sqrt(gate * w[0])
         ang = np.degrees(np.arctan2(V[1, 1], V[0, 1]))
         return float(a), float(b), float(ang)
 
     def prever(self, k):
-        """Posição esperada k quadros à frente: aplica D k vezes ao estado atual.
-        Não altera o filtro (é só uma consulta)."""
+       #  Posição esperada k quadros à frente: aplica D k vezes ao estado atual.
+        # Não altera o filtro (é só uma consulta).
         return (np.linalg.matrix_power(self.D, int(k)) @ self.x)[:2].copy()
 
 

@@ -1,19 +1,4 @@
-"""Experimentos: bruta x filtrada, 3 valores de Sd, oclusão, CV x CA e previsão a k quadros.
 
-Uso (sempre a partir da raiz do projeto), depois de rodar o main.py e o marcar_referencia.py:
-    python experimentos.py --nome brusco
-        lê   resultados/brusco_deteccoes.csv  e  resultados/brusco_referencia.csv
-        grava em resultados/brusco/
-Sem os dados ainda (teste com trajetória sintética):
-    python experimentos.py --demo
-Caminhos explícitos (opcional):
-    python experimentos.py --deteccoes A.csv --ref B.csv --saida pasta
-
-deteccoes.csv:  frame,zx,zy   (zx e zy VAZIOS quando o detector não achou o objeto)
-referencia.csv: frame,rx,ry   (posição real marcada à mão em alguns quadros)
-
-Saídas: metricas.csv, previsao_k.csv, trajetorias_sd.png, px_tempo_oclusao.png, previsao_k.png
-"""
 import argparse, csv, os
 import numpy as np
 import matplotlib

@@ -1,16 +1,4 @@
-"""main.py: liga o detector (detector.py) ao filtro de Kalman (kalman.py) e gera o video com as sobreposicoes.
 
-Uso (sempre a partir da raiz do projeto):
-    python main.py --video videos/normal.mp4
-    python main.py --video videos/oclusao.mp4 --sd 3 --sm 8
-    python main.py --video videos/brusco.mp4 --modelo ca --k 10    # aceleracao constante + previsao a 10 quadros
-Teclas na janela: q = sair.  Sem janela (so grava): --sem-janela
-
-Gera em resultados/ (<nome> = nome do video; com --modelo ca vira <nome>_ca):
-    <nome>_saida.mp4          video com as sobreposicoes
-    <nome>_deteccoes.csv      frame,zx,zy   (vazio quando nao detectou) -> entrada do experimentos.py
-    <nome>_rastreamento.csv   frame,estado,pred_x,pred_y,est_x,est_y
-"""
 import argparse, csv, os, time
 import cv2
 import detector
@@ -26,14 +14,15 @@ AVISOS = {"no_escuro": "SEM MEDICAO: filtro no escuro",
 
 
 def ajustar(frame):
-    """Reduz o quadro para que o LADO MAIOR tenha 640 px, sem esticar (mantem a proporcao).
-    Video 1280x720 -> 640x360; video em retrato 720x1280 -> 360x640 (mesma quantidade de pixels)."""
+    # Reduz o quadro para que o LADO MAIOR tenha 640 px, sem esticar (mantem a proporcao).
+    # Video 1280x720 -> 640x360; video em retrato 720x1280 -> 360x640 (mesma quantidade de pixels)
     h, w = frame.shape[:2]
     s = 640 / max(w, h)
     return cv2.resize(frame, (round(w * s), round(h * s)))
 
 
 def ponto(p):
+    # transformar em numeros inteiros e evitar numero muito grandes
     lim = lambda v: int(max(-10000, min(10000, round(v))))   # evita overflow do cv2 se a previsao explodir
     return (lim(p[0]), lim(p[1]))
 
