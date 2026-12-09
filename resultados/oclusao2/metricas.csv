@@ -1,0 +1,7 @@
+﻿modelo,config,sd,erro_bruto_px,erro_filtrado_px,tremor_bruto,tremor_filtrado,atraso_quadros,oclusao_quadros,recuperados_ate_20px,quadros_ate_retomar,erro_na_oclusao_px,erro_reentrada_px,rejeitados,trilhas_perdidas
+cv,teimoso (elefante),0.5,5.41,239.31,3.29,1.88,0,24,0/0,7,nan,640.28,31,4
+cv,intermediário,3.0,5.41,5.11,3.29,2.61,0,24,0/0,0,nan,594.51,0,0
+cv,nervoso (peixinho-dourado),20.0,5.41,5.3,3.29,3.2,0,24,0/0,0,nan,486.9,0,0
+ca,teimoso (elefante),0.5,5.41,161.3,3.29,2.29,0,24,0/0,0,nan,518.85,30,3
+ca,intermediário,3.0,5.41,4.72,3.29,2.62,0,24,0/0,0,nan,578.54,0,0
+ca,nervoso (peixinho-dourado),20.0,5.41,5.31,3.29,3.2,0,24,0/0,0,nan,379.69,0,0
