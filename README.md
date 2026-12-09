@@ -26,8 +26,7 @@ pip install -r requirements.txt
 | `oclusoes.py` | Oclusões de diferentes durações (reais e simuladas), sem precisar de referência marcada à mão. |
 | `experimentos.py` | Métricas e gráficos: bruta x filtrada, 3 valores de Sd, oclusão, CV x CA, previsão a k quadros. |
 | `validar_kalman.py` | Confere o `kalman.py` (CV e CA) contra o `cv2.KalmanFilter`. |
-| `gerar_video_teste.py` | Vídeo sintético só para testar o código. Não usar no relatório. |
-| `videos/` | Vídeos gravados pela equipe: `normal`, `normal2`, `brusco`, `oclusao`. |
+| `videos/` | Vídeos gravados pela equipe: `normal`, `normal2`, `brusco`, `oclusao`,etc. |
 | `resultados/` | Saídas geradas (vídeos, CSV, gráficos). |
 
 ## Fluxo completo
@@ -121,6 +120,9 @@ Vídeos gravados com o celular em pé (720×1280) funcionam: o `main.py` reduz o
 
 ## Observações
 
-- Os arquivos em `resultados/` vêm dos vídeos reais. O que for gerado com `--demo` ou com `gerar_video_teste.py` é sintético e não entra no relatório.
 - Os vídeos terminam com a bola fora do quadro, então o último trecho sem detecção não é uma oclusão: o `experimentos.py` avisa na tela
   se cada buraco cai no início, no meio (oclusão) ou no fim do vídeo.
+
+##
+link de todos os videos que a gente usou junto com o vídeo de funcionamento da aplicação com legendas(completo_saida.mp4):
+https://drive.google.com/drive/folders/1QEAYdMmOi8bLHrQz-gvQmvppEcRchiOj?usp=sharing
